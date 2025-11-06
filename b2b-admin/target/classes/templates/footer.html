@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8"/>
+<title></title>
+</head>
+<body>
+	<div th:fragment="copyright">
+		<div class="pull-right">
+				 <strong >上次登陆时间: </strong><span th:text="${session.user.getUpDateStr()}"></span>
+		</div>
+		<div>
+			<strong>Copyright</strong> Kiwi
+		</div>
+	</div>
+</body>
+</html>

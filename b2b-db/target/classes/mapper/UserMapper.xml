@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.b2b.mall.db.mapper.UserMapper">
+    <resultMap id="BaseResultMap" type="com.b2b.mall.db.model.User">
+        <id column="id" property="id" jdbcType="INTEGER"/>
+        <result column="userName" property="userName" jdbcType="VARCHAR"/>
+        <result column="password" property="password" jdbcType="VARCHAR"/>
+        <result column="realName" property="realName" jdbcType="VARCHAR"/>
+        <result column="business" property="business" jdbcType="VARCHAR"/>
+        <result column="email" property="email" jdbcType="VARCHAR"/>
+        <result column="headPicture" property="headPicture" jdbcType="VARCHAR"/>
+        <result column="addDate" property="addDate" jdbcType="DATE"/>
+        <result column="updateDate" property="updateDate" jdbcType="TIMESTAMP"/>
+        <result column="state" property="state" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <parameterMap  id="BaseParamtMap" type="com.b2b.mall.db.model.User">
+        <parameter resultMap="userName" property="userName" jdbcType="VARCHAR"/>
+        <parameter resultMap="password" property="password" jdbcType="VARCHAR"/>
+        <parameter resultMap="realName" property="realName" jdbcType="VARCHAR"/>
+        <parameter resultMap="business" property="business" jdbcType="VARCHAR"/>
+        <parameter resultMap="email" property="email" jdbcType="VARCHAR"/>
+        <parameter resultMap="headPicture" property="headPicture" jdbcType="VARCHAR"/>
+        <parameter resultMap="addDate" property="addDate" jdbcType="DATE"/>
+        <parameter resultMap="updateDate" property="updateDate" jdbcType="TIMESTAMP"/>
+        <parameter resultMap="state" property="state" jdbcType="TINYINT"/>
+    </parameterMap>
+
+    <select id="selectByNameAndPwd" resultMap="BaseResultMap" parameterType="java.lang.String">
+      SELECT * from tb_user  where userName = #{userName, jdbcType=VARCHAR} and password = #{password, jdbcType=VARCHAR} and state = 1
+  </select>
+
+
+    <select id="selectRoleIdByBiz" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+        select r.id from tb_role r
+        left join  tb_user t on t.id = #{userId,jdbcType=INTEGER}
+        where  t.business = r.role_name
+    </select>
+
+    <select id="selectAllByName" resultMap="BaseResultMap" parameterType="java.lang.String">
+        SELECT * from tb_user  where userName = #{userName, jdbcType=VARCHAR}
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.String">
+        SELECT * from tb_user  where userName = #{userName, jdbcType=VARCHAR}
+    </select>
+
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap" parameterType="java.lang.Integer">
+        SELECT * from tb_user  where id = #{id, jdbcType=INTEGER}
+    </select>
+
+    <select id="selectStatus" resultType="java.lang.Integer" parameterType="java.lang.String">
+        SELECT state from tb_user  where userName = #{userName, jdbcType=VARCHAR}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap" >
+        SELECT * from tb_user
+    </select>
+
+    <select id="selectIsName" resultType="java.lang.Integer" parameterType="java.lang.String">
+        SELECT 1 from tb_user  where userName = #{userName, jdbcType=VARCHAR}
+    </select>
+
+    <select id="selectPasswordByName" resultType="java.lang.String" parameterType="com.b2b.mall.db.model.User">
+        SELECT password from tb_user  where userName = #{userName, jdbcType=VARCHAR} AND  email = #{email, jdbcType=VARCHAR}
+    </select>
+
+    <insert id="insert" parameterType="com.b2b.mall.db.model.User">
+        INSERT INTO tb_user (id, userName, password, realName, business, email, headPicture, addDate, updateDate, state)
+        VALUES   (null, #{userName, jdbcType=VARCHAR}, #{password, jdbcType=VARCHAR}, #{realName, jdbcType=VARCHAR}, #{business, jdbcType=VARCHAR}, #{email, jdbcType=VARCHAR}, null, #{addDate, jdbcType=DATE}, #{updateDate, jdbcType=TIMESTAMP}, 0)
+    </insert>
+
+    <update id="updateSatueLocked" parameterType="java.lang.Integer">
+        UPDATE tb_user SET state = 1 where id = #{id,jdbcType=INTEGER}
+    </update>
+    <update id="update" parameterMap="BaseParamtMap">
+        UPDATE tb_user SET
+        <if test="password != null" >
+        password = #{password, jdbcType=VARCHAR},
+        </if>
+        <if test="email != null" >
+        email = #{email, jdbcType=VARCHAR},
+        </if>
+        <if test="realName != null" >
+        realName = #{realName, jdbcType=VARCHAR},
+        </if>
+        <if test="business != null" >
+        business = #{business, jdbcType=VARCHAR},
+        </if>
+        <if test="updateDate != null" >
+        updateDate = #{updateDate, jdbcType=TIMESTAMP}
+        </if>
+        <if test="state != null" >
+            state = #{state, jdbcType=TINYINT}
+        </if>
+        WHERE   userName = #{userName, jdbcType=VARCHAR}
+    </update>
+
+    <update id="updateLust" parameterType="com.b2b.mall.db.model.User">
+        UPDATE tb_user SET updateDate = #{updateDate, jdbcType=TIMESTAMP}
+        WHERE userName = #{userName, jdbcType=VARCHAR}
+    </update>
+
+
+</mapper>

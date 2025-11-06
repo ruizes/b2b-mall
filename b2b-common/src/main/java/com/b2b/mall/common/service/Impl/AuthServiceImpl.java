@@ -5,6 +5,7 @@ import com.b2b.mall.common.service.UserService;
 import com.b2b.mall.common.util.BaseHTMLStringCase;
 import com.b2b.mall.common.util.DateUtil;
 import com.b2b.mall.common.util.MD5Util;
+import com.b2b.mall.common.util.BCryptUtil;
 import com.b2b.mall.db.entity.PermissionVO;
 import com.b2b.mall.db.entity.RoleVO;
 import com.b2b.mall.common.service.AuthService;
@@ -88,9 +89,12 @@ public class AuthServiceImpl implements AuthService {
 		Date date = new Date();
 		user.setUpdateDate(date);
 		String pwd=user.getPassword();
-		user.setPassword(MD5Util.encrypt(user.getUserName(), pwd));
-		userMapper.update(user);
-		httpSession.setAttribute("user",user);
+		// 密码强度校验
+		if (BCryptUtil.checkPasswordStrength(pwd)) {
+			user.setPassword(BCryptUtil.encrypt(pwd));
+			userMapper.update(user);
+			httpSession.setAttribute("user",user);
+		}
 	}
 
 	@Override

@@ -73,7 +73,11 @@ public class UserServiceImpl implements UserService {
         // 插入数据
         tbUser.setCreated(new Date());
         tbUser.setUpdated(new Date());
-        tbUser.setPassword(MD5Util.encrypt(tbUser.getUsername(), tbUser.getPassword()));
+        // 密码强度校验
+        if (!BCryptUtil.checkPasswordStrength(tbUser.getPassword())) {
+            return Result.build(400, "密码强度不足，需要包含大小写字母、数字和特殊字符，长度至少8位");
+        }
+        tbUser.setPassword(BCryptUtil.encrypt(tbUser.getPassword()));
         userMapper.insert(tbUser);
 
         return Result.build(200,null,null);
@@ -92,7 +96,7 @@ public class UserServiceImpl implements UserService {
 
         TbUser tbUser = users.get(0);
         // 校验密码
-        if (!tbUser.getPassword().equals(MD5Util.encrypt(tbUser.getUsername(), password))) {
+        if (!BCryptUtil.verify(password, tbUser.getPassword())) {
             return Result.build(400, "密码错误");
         }
 
